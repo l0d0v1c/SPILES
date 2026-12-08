@@ -57,6 +57,7 @@ Once theses are strings, the cheminformatics toolbox applies: shared scaffolds, 
 | `SPILES-article-en.md` | The paper, in English (version 2) |
 | `SPILES-article-fr.md` | The paper, in French (original) |
 | `index.html` | Illustrated, interactive introduction, served at <https://l0d0v1c.github.io/SPILES/> (self-contained, no build step) |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are, without Jekyll |
 | `spiles.py` | Parser, validator, similarity and motif search. Python 3, standard library only |
 | `dl6_full.jsonl` | Dataset: Diogenes Laertius, book VI, annotated in full (229 passages, 233 formulas) |
 | `dl6_table.md` | The same dataset as a readable table (glosses in French) |
@@ -158,3 +159,5 @@ Please cite the paper in this repository (`SPILES-article-en.md`), with the repo
 ## GitHub Pages
 
 The site is the `index.html` at the root of the repository. To publish it: repository **Settings → Pages → Build and deployment → Deploy from a branch**, branch `main`, folder `/ (root)`. The links in the page point to the files on the `main` branch.
+
+The empty-looking `.nojekyll` file at the root is required. Without it, GitHub Pages runs Jekyll over the Markdown files, and Jekyll mistakes formulas such as `[Philia](~G)` for links to a home directory, which stops the build (`user G doesn't exist`).
