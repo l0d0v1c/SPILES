@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPILES — philosophical theses written as molecules</title>
+<meta name="description" content="SPILES is a line notation that writes philosophical theses as typed graphs, the way chemists write molecules, so they can be compared across traditions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#17322d;      /* blackboard green */
+  --board-deep:#10251f; /* shadowed board */
+  --ledge:#23463f;      /* panel on the board */
+  --chalk:#eceee4;      /* white chalk */
+  --dust:#a9b8ae;       /* chalk dust, secondary text */
+  --yellow:#f1d06a;     /* acts */
+  --blue:#93c8ea;       /* norms */
+  --pink:#f2a6ab;       /* goods, and negation */
+  --green:#a9dab2;      /* being */
+  --serif:"Spectral",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--board);color:var(--chalk);font-family:var(--serif);font-size:1.19rem;line-height:1.62;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.05),transparent 55%),radial-gradient(ellipse at 90% 60%,rgba(0,0,0,.18),transparent 60%)}
+main{max-width:1060px;margin:0 auto;padding:0 1.4rem}
+p{max-width:64ch;margin:0 0 1.1em}
+a{color:var(--yellow);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+h1,h2{font-weight:400;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2.6rem,7.2vw,5.4rem);max-width:13ch}
+h2{font-size:clamp(1.9rem,4.2vw,3rem);max-width:20ch;margin-bottom:.55em}
+code,.f{font-family:var(--mono);font-size:.92em}
+.f{color:var(--yellow);white-space:nowrap}
+.dim{color:var(--dust)}
+section{padding:5.2rem 0 1rem}
+
+/* hero */
+.hero{min-height:92vh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:1.6rem;padding-top:3rem}
+.hero-text,.hero-demo{display:grid;gap:1.4rem;align-content:center}
+.hero-demo .stage{min-height:300px}
+@media (min-width:940px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.2rem;align-items:center}}
+.wordmark{font-family:var(--mono);font-size:1rem;color:var(--dust)}
+.hero .lede{font-size:1.34rem;max-width:44ch}
+.typed{font-family:var(--mono);font-size:clamp(1.7rem,5.6vw,3.5rem);color:var(--yellow);min-height:1.3em;letter-spacing:.02em}
+.caret{display:inline-block;width:.55ch;height:1em;background:var(--yellow);vertical-align:-.12em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.reading{font-style:italic;color:var(--dust);min-height:1.7em}
+
+/* boards */
+.board{background:var(--board-deep);border:1px solid rgba(236,238,228,.16);border-radius:6px;padding:1.2rem;margin:1.6rem 0 1.2rem;overflow:hidden}
+.stage{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem 1rem;min-height:230px}
+.stage svg{max-width:100%;height:auto;flex:0 1 auto}
+.arrow{font-family:var(--mono);color:var(--dust);text-align:center;font-size:.86rem;line-height:1.25;max-width:13rem}
+.arrow b{display:block;font-size:1.9rem;font-weight:400;color:var(--chalk)}
+.caption{margin:.8rem 0 0;color:var(--dust);font-size:1.02rem;min-height:3.2em;max-width:none}
+.caption strong{color:var(--chalk);font-weight:600}
+.err{color:var(--pink)}
+
+/* graph drawing */
+.g-node circle,.g-node rect{fill:var(--board-deep);stroke-width:2.2}
+.g-node text{font-family:var(--mono);font-size:17px;text-anchor:middle;dominant-baseline:central;fill:currentColor}
+.g-node{cursor:pointer}
+.g-node:hover circle,.g-node:hover rect,.g-node:focus circle,.g-node:focus rect{fill:var(--ledge)}
+.g-node:focus{outline:none}
+.g-edge{fill:none;stroke:var(--chalk);stroke-width:2.2;stroke-linecap:round}
+.g-edge.neg{stroke:var(--pink)}
+.g-mod{font-family:var(--mono);font-size:13px;fill:var(--pink);text-anchor:middle}
+.reveal{opacity:0;animation:appear .45s ease forwards}
+@keyframes appear{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+.g-node.reveal{transform-box:fill-box;transform-origin:center}
+.sub circle,.sub rect{stroke-dasharray:5 4}
+
+/* controls */
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 0;padding:0;list-style:none}
+button{font:inherit;font-size:1rem;color:var(--chalk);background:transparent;border:1px solid rgba(236,238,228,.38);border-radius:999px;padding:.34rem .95rem;cursor:pointer}
+button:hover{border-color:var(--chalk)}
+button[aria-pressed="true"]{background:var(--chalk);color:var(--board-deep);border-color:var(--chalk)}
+.try{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.3rem}
+.try label{color:var(--dust)}
+.try input{flex:1 1 16rem;font-family:var(--mono);font-size:1.05rem;color:var(--yellow);background:var(--board-deep);border:1px solid rgba(236,238,228,.38);border-radius:4px;padding:.5rem .7rem}
+
+/* tables and legends */
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5rem,1fr));gap:.3rem 1.6rem;margin:1.4rem 0;padding:0;list-style:none;font-size:1.03rem}
+.legend code{color:var(--yellow);display:inline-block;min-width:2.1em}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1.2rem}
+.pair figure{margin:0}
+.pair figcaption{color:var(--dust);font-size:1.02rem;margin-top:.5rem}
+.pair figcaption .f{display:block;font-size:1.12rem;margin-bottom:.15rem}
+.mol text{font-family:var(--mono);font-size:19px;fill:var(--chalk);text-anchor:middle;dominant-baseline:central}
+.mol line{stroke:var(--chalk);stroke-width:2.2;stroke-linecap:round}
+.klein{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:1rem}
+.klein div{border:1px solid rgba(236,238,228,.16);border-radius:6px;padding:.7rem .9rem;color:var(--dust);font-size:1.02rem;transition:background .25s,color .25s}
+.klein div.on{background:var(--ledge);color:var(--chalk);border-color:var(--chalk)}
+.klein .f{display:block;font-size:1.25rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1.2rem 2rem;margin:1.8rem 0;padding:0;list-style:none}
+.facts b{display:block;font-family:var(--mono);font-weight:400;font-size:2.1rem;color:var(--yellow);line-height:1.1}
+.files{padding:0;list-style:none;margin:1.2rem 0}
+.files li{padding:.55rem 0;border-top:1px solid rgba(236,238,228,.16);max-width:64ch}
+.files a{font-family:var(--mono);font-size:1rem}
+footer{color:var(--dust);font-size:1rem;padding:4rem 0 3rem}
+@media (max-width:560px){body{font-size:1.08rem}.klein{grid-template-columns:1fr}section{padding-top:3.6rem}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none;opacity:1}.caret{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="hero-text">
+  <div class="wordmark">SPILES, the Simplified Philosophical Input Line Entry System</div>
+  <h1>A thesis has a structural formula.</h1>
+  <p class="lede">Chemists write a molecule as a line of text and get its whole structure back. SPILES does the same for philosophical theses, so that doctrines from different traditions can be laid side by side and compared.</p>
+  </div>
+  <div class="hero-demo">
+  <div class="typed" aria-hidden="true"><span id="typed"></span><span class="caret"></span></div>
+  <div class="board" style="margin:0">
+    <div class="stage" id="hero-stage" role="img" aria-label="The formula S-A(=N)(!=C) drawn as a graph: the sage acts, the acting conforms to nature and does not conform to convention."></div>
+    <p class="reading" id="hero-reading"></p>
+  </div>
+  <div><button id="replay" type="button">Write it again</button></div>
+  </div>
+</header>
+
+<section id="why">
+  <h2>The same ingredients can make two different things.</h2>
+  <p>Two carbons, six hydrogens, one oxygen: that is ethanol, and it is also dimethyl ether. The list of atoms cannot tell them apart. The way they are bonded can.</p>
+  <p>Philosophy has the same problem. Plato and Aristotle both say that a thing has a form. They disagree about one bond: does the form depend on the thing?</p>
+  <div class="pair">
+    <figure class="board">
+      <svg class="mol" viewBox="0 0 340 120" role="img" aria-label="Ethanol: carbon, carbon, oxygen in a chain.">
+        <line x1="72" y1="60" x2="128" y2="60"/><line x1="172" y1="60" x2="228" y2="60"/>
+        <text x="50" y="60">CH₃</text><text x="150" y="60">CH₂</text><text x="250" y="60">OH</text>
+      </svg>
+      <svg class="mol" viewBox="0 0 340 120" role="img" aria-label="Dimethyl ether: carbon, oxygen, carbon in a chain.">
+        <line x1="72" y1="60" x2="134" y2="60"/><line x1="166" y1="60" x2="228" y2="60"/>
+        <text x="50" y="60">CH₃</text><text x="150" y="60">O</text><text x="250" y="60">CH₃</text>
+      </svg>
+      <figcaption class="caption" style="min-height:0">Ethanol above, dimethyl ether below. Both are C₂H₆O.</figcaption>
+    </figure>
+    <figure class="board">
+      <div class="stage" id="plato" style="min-height:120px"></div>
+      <div class="stage" id="aristotle" style="min-height:120px"></div>
+      <figcaption class="caption" style="min-height:0">Plato above: the thing participates in a form that does not depend on it. Aristotle below: the thing has a form that depends on it.</figcaption>
+    </figure>
+  </div>
+  <p>A list of words, or a vector that adds them up, sees the same ingredients twice. A formula keeps the structure.</p>
+</section>
+
+<section id="read">
+  <h2>How to read a formula.</h2>
+  <p>Letters are atoms: the basic notions. The signs between them are bonds: the relation that holds. Parentheses open a branch. An exclamation mark denies.</p>
+  <ul class="legend">
+    <li><code>-</code> a is b</li>
+    <li><code>=</code> a takes b as its rule</li>
+    <li><code>#</code> a is none other than b</li>
+    <li><code>~</code> a depends on b</li>
+    <li><code>:</code> a participates in b</li>
+    <li><code>^</code> a produces b</li>
+    <li><code>!</code> denied</li>
+    <li><code>%</code> neither affirmed nor denied</li>
+  </ul>
+  <p>Pick a thesis, then point at its atoms.</p>
+  <ul class="chips" id="presets"></ul>
+  <div class="board">
+    <div class="stage" id="explorer"></div>
+    <p class="caption" id="explorer-cap"></p>
+  </div>
+  <div class="try">
+    <label for="own">Or write your own:</label>
+    <input id="own" type="text" spellcheck="false" autocomplete="off" value="S(!~E)>>M" aria-describedby="explorer-cap">
+    <button type="button" id="draw">Draw formula</button>
+  </div>
+</section>
+
+<section id="swap">
+  <h2>Five ethics, one skeleton.</h2>
+  <p>Strip a family of molecules down to what they share and you get a scaffold. Do the same with these ethics and one shape is left: <span class="f">S-A(=★)</span>, rule your acting by something. They differ only in what goes in the starred place.</p>
+  <ul class="chips" id="scaffold"></ul>
+  <div class="board">
+    <div class="stage" id="scaffold-stage"></div>
+    <p class="caption" id="scaffold-cap"></p>
+  </div>
+</section>
+
+<section id="negate">
+  <h2>There are two ways to say no.</h2>
+  <p>"Pleasure is not a good" and "pleasure is an evil" are different claims. The first denies the bond, the second denies the term. Applying one, the other, or both gives four positions, and the history of ethics has filled all four.</p>
+  <div class="chips">
+    <button type="button" id="negBond" aria-pressed="false">Deny the bond</button>
+    <button type="button" id="negTerm" aria-pressed="false">Deny the term</button>
+  </div>
+  <div class="board">
+    <div class="stage" id="klein-stage" style="min-height:150px"></div>
+    <div class="klein" id="klein-grid">
+      <div data-k="00"><span class="f">J-V</span>Pleasure is a good. The hedonist.</div>
+      <div data-k="01"><span class="f">J-!V</span>Pleasure is an evil. Antisthenes: "I would rather go mad than feel pleasure."</div>
+      <div data-k="10"><span class="f">J!-V</span>Pleasure is not a good.</div>
+      <div data-k="11"><span class="f">J!-!V</span>Pleasure is not an evil.</div>
+    </div>
+  </div>
+  <p>The first two are contraries: both can be false. So refusing asceticism does not make someone a hedonist. Holding the last two together is a fifth position, indifference, which SPILES writes with one sign: <span class="f">J%-V</span>.</p>
+</section>
+
+<section id="gesture">
+  <h2>A gesture can be a catalyst.</h2>
+  <p>Diogenes sees a child drinking from cupped hands and throws away his cup. Nothing was argued. Something changed all the same.</p>
+  <p>In a chemical equation, the catalyst is written over the arrow: it makes the reaction happen and is not part of the product. SPILES puts the gesture there.</p>
+  <div class="board">
+    <div class="stage" id="reaction-stage"></div>
+    <p class="caption" id="reaction-cap"><span class="f">S~E&gt;[a child drinks from his hands]&gt;S(!~E)</span><br>The sage depended on an external good. After the gesture, he does not.</p>
+  </div>
+  <div><button type="button" id="react">Run the reaction</button></div>
+</section>
+
+<section id="test">
+  <h2>Tested on a whole book, not on chosen examples.</h2>
+  <p>Hand-picked examples flatter a notation. So one text was annotated from the first section to the last: book VI of Diogenes Laertius, the main ancient source on the Cynics.</p>
+  <ul class="facts">
+    <li><b>105</b>sections read in order</li>
+    <li><b>229</b>passages annotated</li>
+    <li><b>233</b>formulas, all machine-checked</li>
+    <li><b>12</b>atoms the alphabet was missing</li>
+  </ul>
+  <p>The full reading corrected the first draft. The Cynic turned out not to differ from the Stoic by a single atom, and not to call convention an evil. It also brought out a norm the first alphabet could not write: need. Asked whether the wise eat cakes, Diogenes says they do, like anyone else. Hedonism? The book suggests a third answer, neither pleasure nor refusal:</p>
+  <div class="board">
+    <div class="stage" id="need-stage" style="min-height:170px"></div>
+    <p class="caption" style="min-height:0"><span class="f">S-A(-Lx)(=Be)</span><br>Use even what is refined, to the measure of need.</p>
+  </div>
+  <p class="dim">A caution that belongs here: every formula is one reader's hypothesis. The annotation was made by a language model in a single pass and has not yet been reviewed by a specialist.</p>
+</section>
+
+<section id="files">
+  <h2>Read the paper, run the parser.</h2>
+  <ul class="files">
+    <li><a href="SPILES-article-en.md">SPILES-article-en.md</a><br>The paper: notation, 51 theses from Greek, Indian, Chinese, Islamic and modern sources, results and limits.</li>
+    <li><a href="SPILES-article-fr.md">SPILES-article-fr.md</a><br>The same paper in French, the original.</li>
+    <li><a href="dl6_table.md">dl6_table.md</a><br>The 229 annotated passages of book VI as a readable table.</li>
+    <li><a href="dl6_full.jsonl">dl6_full.jsonl</a><br>The dataset: Greek, translation, speaker, formulas, confidence, gaps.</li>
+    <li><a href="spiles.py">spiles.py</a><br>Parser, validator, similarity and motif search. Python 3, no dependencies.</li>
+    <li><a href="README.md">README.md</a><br>How the repository is organised and how to rebuild everything.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>SMILES is the chemists' line notation for molecules; SPILES borrows its syntax, not its subject. Greek text and R. D. Hicks's translation of Diogenes Laertius come from the Perseus Digital Library, CC BY-SA 4.0.</p>
+</footer>
+</main>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ alphabet */
+const ATOMS={S:["subject, the sage","w"],A:["acting","y"],N:["nature","b"],C:["convention","b"],E:["external goods","p"],
+V:["good, value","p"],L:["logos, reason","b"],Z:["animality","b"],M:["liberation","p"],W:["desire, will","y"],
+J:["pleasure","p"],F:["suffering","p"],B:["being","g"],U:["one","g"],P:["plurality, the many","g"],T:["the whole, world","g"],
+D:["the divine","g"],I:["form, idea","g"],K:["knowing, thinking","y"],Q:["becoming","g"],R:["appearing","g"],
+X:["a thing","g"],O:["the other","w"],Y:["duty, law","b"],G:["virtue","b"],H:["happiness","p"],
+Vu:["ordinary people","w"],Nu:["ordinary food","p"],Lx:["luxury","p"],Ri:["wealth","p"],Re:["reputation","p"],Na:["birth","p"],
+Po:["power","p"],Be:["need, use","b"],Fo:["fortune","g"],Er:["erotic desire","y"],Ci:["city","b"],Ex:["training","y"]};
+const COLORS={w:"var(--chalk)",y:"var(--yellow)",b:"var(--blue)",p:"var(--pink)",g:"var(--green)"};
+const BONDS={"-":"is","=":"takes as its rule","#":"is none other than","~":"depends on",":":"participates in","^":"produces"};
+const TYPES="-=#~:^", MODS="!&%?";
+
+/* -------------------------------------------------------------------- parser */
+function parseThesis(src){
+  let i=0; const nodes=[],edges=[],roots=[],coref={};
+  const fail=m=>{throw new Error(m+" at position "+(i+1)+" in “"+src+"”")};
+  const ws=()=>{while(src[i]===" ")i++};
+  function bond(){ws();let j=i;while(j<src.length&&MODS.includes(src[j]))j++;
+    if(j<src.length&&TYPES.includes(src[j])){const m=[...new Set(src.slice(i,j))].sort().join("");const t=src[j];i=j+1;return{type:t,mods:m}}
+    return{type:"-",mods:""}}
+  function node(){ws();let neg=false;if(src[i]==="!"){neg=true;i++}
+    const c=src[i];let atom,kind="atom";
+    if(c==="*"){atom="*";i++}
+    else if(c==="["){const j=src.indexOf("]",i);if(j<0)fail("Close the bracket with ]");atom=src.slice(i,j+1);
+      if(!/^\[([a-z]{2,3}\.)?[A-Za-z]+\]$/.test(atom))fail("A bracketed atom looks like [Dao] or [sk.N]");i=j+1;kind="named"}
+    else if(c==="{"){let d=1,j=i+1;while(j<src.length&&d){if(src[j]==="{")d++;if(src[j]==="}")d--;j++}
+      if(d)fail("Close the brace with }");const inner=src.slice(i+1,j-1);parseThesis(inner);atom="{"+inner+"}";i=j;kind="thesis"}
+    else if(c&&c>="A"&&c<="Z"){const two=src.slice(i,i+2);
+      if(two.length===2&&two[1]>="a"&&two[1]<="z"){if(!ATOMS[two])fail("Unknown atom “"+two+"”");atom=two;i+=2}
+      else{if(!ATOMS[c])fail("Unknown atom “"+c+"”");atom=c;i++}}
+    else fail(c?"An atom was expected here, not “"+c+"”":"The formula stops where an atom was expected");
+    const m=/^\d+/.exec(src.slice(i));const n={id:nodes.length,atom,neg,kind,kids:[]};
+    if(m){i+=m[0].length;const key=(neg?"!":"")+atom+m[0];if(coref[key]!==undefined)return nodes[coref[key]];coref[key]=n.id}
+    nodes.push(n);return n}
+  function link(a,b,bd,branch){edges.push({s:a.id,d:b.id,type:bd.type,mods:bd.mods});
+    if(b.parent===undefined&&!roots.includes(b.id)&&b!==a){b.parent=a.id;a.kids.push({to:b.id,branch})}}
+  function fragment(attach,bd){ws();let cur=node();
+    if(attach)link(attach,cur,bd,true);else if(cur.parent===undefined&&!roots.includes(cur.id))roots.push(cur.id);
+    for(;;){ws();const c=src[i];
+      if(c==="("){i++;const b=bond();fragment(cur,b);ws();if(src[i]!==")")fail("Close the branch with )");i++}
+      else if(c!==undefined&&(TYPES.includes(c)||MODS.includes(c)||/[A-Z*\[{]/.test(c))){const b=bond();const nx=node();link(cur,nx,b,false);cur=nx}
+      else return}}
+  fragment();ws();while(src[i]==="."){i++;fragment();ws()}
+  if(i<src.length)fail("Unexpected “"+src[i]+"”");
+  return{nodes,edges,roots}}
+
+function parseFormula(text){
+  let src=text.trim(),force="";
+  for(const f of["|-","|!","|?","|~"])if(src.startsWith(f)){force=f;src=src.slice(2).trim()}
+  if(!src)throw new Error("Type a formula, for example S(!~E)");
+  const steps=[],cats=[];let depth=0,start=0;
+  for(let i=0;i<src.length;i++){const c=src[i];
+    if(c==="{")depth++;else if(c==="}")depth--;
+    else if(!depth&&src.startsWith(">>",i)){steps.push(src.slice(start,i));cats.push("");i+=1;start=i+1}
+    else if(!depth&&src.startsWith(">[",i)){const j=src.indexOf("]>",i);if(j<0)throw new Error("Close the catalyst with ]>");
+      steps.push(src.slice(start,i));cats.push(src.slice(i+2,j).trim());i=j+1;start=j+2}}
+  steps.push(src.slice(start));
+  return{force,cats,steps:steps.map(s=>{if(!s.trim())throw new Error("A reaction arrow needs a formula on both sides");return parseThesis(s.trim())})}}
+
+/* -------------------------------------------------------------------- layout */
+const STEP=92,R=21;
+function layout(th){
+  let offset=0;
+  for(const rid of th.roots){
+    const placed=[];
+    (function place(id,x,y,h){const n=th.nodes[id];n.x=x;n.y=y;placed.push(n);let k=0,straight=!n.kids.some(q=>!q.branch);
+      for(const kid of n.kids){let a=h;
+        if(kid.branch&&straight){straight=false}
+        else if(kid.branch){const turn=(Math.floor(k/2)+1)*62*(k%2?1:-1);a=h+turn;k++}
+        const rad=a*Math.PI/180;place(kid.to,x+STEP*Math.cos(rad),y+STEP*Math.sin(rad),a)}})(rid,0,0,0);
+    const minX=Math.min(...placed.map(n=>n.x));
+    for(const n of placed)n.x+=offset-minX;
+    offset=Math.max(...placed.map(n=>n.x))+STEP*1.15}
+}
+const half=n=>n.kind==="atom"?R:Math.max(R,labelOf(n).length*5.4+10);
+const labelOf=n=>(n.kind==="thesis"?n.atom:n.atom);
+
+/* ------------------------------------------------------------------- drawing */
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e};
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function describe(n){
+  if(n.kind==="thesis")return"<strong>"+esc(n.atom)+"</strong> a whole thesis taken as one object";
+  if(n.kind==="named")return"<strong>"+esc(n.atom)+"</strong> a notion kept in its own language";
+  if(n.atom==="*")return"<strong>*</strong> anything at all";
+  return"<strong>"+(n.neg?"!":"")+n.atom+"</strong> "+(n.neg?"not: ":"")+ATOMS[n.atom][0]}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function drawThesis(th,opts){
+  layout(th);const pad=34,ns=th.nodes;
+  const xs=ns.map(n=>[n.x-half(n),n.x+half(n)]).flat(),ys=ns.map(n=>[n.y-R,n.y+R]).flat();
+  const x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)-x0+pad,h=Math.max(...ys)-y0+pad;
+  const svg=el("svg",{viewBox:[x0,y0,w,h].join(" "),width:w,height:h});
+  let t=opts.delay||0;const stepT=opts.fast?90:170;
+  const show=e=>{if(!still&&opts.animate!==false){e.classList.add("reveal");e.style.animationDelay=t+"ms";t+=stepT}};
+  const order=[];const seen=new Set();
+  for(const e of th.edges){for(const id of[e.s,e.d])if(!seen.has(id)){seen.add(id);order.push({n:ns[id]})}order.push({e})}
+  for(const n of ns)if(!seen.has(n.id))order.unshift({n});
+  const gE=el("g"),gN=el("g");svg.append(gE,gN);
+  for(const item of order){
+    if(item.n){const n=item.n,g=el("g",{class:"g-node"+(opts.sub&&opts.sub(n)?" sub":""),tabindex:0,role:"img","aria-label":describe(n).replace(/<[^>]+>/g,"")});
+      const col=n.kind==="atom"&&ATOMS[n.atom]?COLORS[ATOMS[n.atom][1]]:"var(--chalk)";g.style.color=col;
+      if(n.kind==="atom")g.append(el("circle",{cx:n.x,cy:n.y,r:R,stroke:col}));
+      else g.append(el("rect",{x:n.x-half(n),y:n.y-R,width:2*half(n),height:2*R,rx:9,stroke:col}));
+      g.append(el("text",{x:n.x,y:n.y+1},(n.neg?"!":"")+labelOf(n)));
+      if(n.neg)g.append(el("line",{x1:n.x-half(n)+3,y1:n.y+R-3,x2:n.x+half(n)-3,y2:n.y-R+3,stroke:"var(--pink)","stroke-width":2}));
+      const tell=()=>{if(opts.cap)opts.cap.innerHTML=describe(n)};
+      g.addEventListener("mouseenter",tell);g.addEventListener("focus",tell);g.addEventListener("click",tell);
+      show(g);gN.append(g)}
+    else{const g=drawEdge(ns[item.e.s],ns[item.e.d],item.e);show(g);gE.append(g)}}
+  return{svg,end:t}}
+
+function drawEdge(a,b,e){
+  const g=el("g"),neg=e.mods.includes("!");
+  let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;const ux=dx/len,uy=dy/len,px=-uy,py=ux;
+  const x1=a.x+ux*(half(a)+3),y1=a.y+uy*(R+3),x2=b.x-ux*(half(b)+3),y2=b.y-uy*(R+3);
+  const cls="g-edge"+(neg?" neg":""),L=Math.hypot(x2-x1,y2-y1);
+  const line=(o,extra={})=>g.append(el("line",Object.assign({class:cls,x1:x1+px*o,y1:y1+py*o,x2:x2+px*o,y2:y2+py*o},extra)));
+  if(e.type==="-")line(0);
+  else if(e.type==="=")[-3.6,3.6].forEach(o=>line(o));
+  else if(e.type==="#")[-5.5,0,5.5].forEach(o=>line(o));
+  else if(e.type===":")line(0,{"stroke-dasharray":"2 7"});
+  else if(e.type==="~"){const n=Math.max(4,Math.round(L/9));let d="M"+x1+" "+y1;
+    for(let k=1;k<=n;k++){const s=k/n,m=(k-.5)/n,amp=(k%2?4.5:-4.5);
+      d+=" Q"+(x1+(x2-x1)*m+px*amp)+" "+(y1+(y2-y1)*m+py*amp)+" "+(x1+(x2-x1)*s)+" "+(y1+(y2-y1)*s)}
+    g.append(el("path",{class:cls,d}))}
+  else if(e.type==="^"){line(0);const hx=x2-ux*11,hy=y2-uy*11;
+    g.append(el("path",{class:cls,d:"M"+(hx+px*6)+" "+(hy+py*6)+" L"+x2+" "+y2+" L"+(hx-px*6)+" "+(hy-py*6)}))}
+  const mx=(x1+x2)/2,my=(y1+y2)/2;
+  if(neg){for(const s of[1,-1])g.append(el("line",{class:"g-edge neg",x1:mx-ux*6-px*8*s,y1:my-uy*6-py*8*s,x2:mx+ux*6+px*8*s,y2:my+uy*6+py*8*s}))}
+  const other=e.mods.replace("!","");
+  if(other)g.append(el("text",{class:"g-mod",x:mx+px*17,y:my+py*17+4},{"%":"neither","&":"both","?":"in a sense"}[other[0]]||other));
+  return g}
+
+function render(stage,text,opts={}){
+  stage.textContent="";
+  const f=parseFormula(text);let delay=opts.delay||0;
+  f.steps.forEach((th,k)=>{
+    if(k){const a=document.createElement("div");a.className="arrow"+(still?"":" reveal");a.style.animationDelay=delay+"ms";
+      a.innerHTML=(f.cats[k-1]?esc(f.cats[k-1]):"")+"<b aria-label='leads to'>⟶</b>";stage.append(a);delay+=f.cats[k-1]?650:300}
+    const d=drawThesis(th,Object.assign({},opts,{delay}));stage.append(d.svg);delay=d.end+120});
+  return delay}
+
+/* ---------------------------------------------------------------------- hero */
+const HERO="S-A(=N)(!=C)",HERO_READ="The sage acts; that acting takes nature as its rule, and does not take convention. The Cynic rule, in twelve characters.";
+function hero(){
+  const typed=document.getElementById("typed"),stage=document.getElementById("hero-stage"),read=document.getElementById("hero-reading");
+  read.textContent="";stage.textContent="";
+  if(still){typed.textContent=HERO;render(stage,HERO,{animate:false,cap:read});read.textContent=HERO_READ;return}
+  typed.textContent="";let k=0;
+  const tick=()=>{typed.textContent=HERO.slice(0,++k);
+    if(k<HERO.length)setTimeout(tick,95);
+    else{const end=render(stage,HERO,{cap:read,delay:250});setTimeout(()=>{read.textContent=HERO_READ},end+200)}};
+  setTimeout(tick,500)}
+document.getElementById("replay").addEventListener("click",hero);
+
+/* ------------------------------------------------------------------ explorer */
+const PRESETS=[
+ ["Cynic self-sufficiency","S(!~E)","The sage does not depend on external goods."],
+ ["Jain non-possession","S(!~E)>>M","The same core as the Cynic, with a different end: it leads to liberation."],
+ ["Stoic rule","S-A(=N(L))","Act in conformity with nature, where nature is reason."],
+ ["Parmenides","B#U(!-Q)(!-P)","Being is none other than the one, with no becoming and no plurality."],
+ ["Advaita Vedānta","S#B(#U).P-R(%-B)","The self is the one being; the many is an appearance, neither real nor unreal."],
+ ["Buddhist emptiness","*!-N(!~*)","Nothing has a nature that depends on nothing else."],
+ ["Socrates","S-K-{S!-K}","I know that I do not know."],
+ ["Descartes","S-K>>S-B","I think, therefore I am."],
+ ["Ubuntu","S-B(~O)","I am, through others."],
+ ["Kant","S-A(=Y(~L)(!~W))","Act according to a law that depends on reason, not on desire."],
+ ["Sartre","S(-B)(!~N).A^N","The subject exists with no prior nature; acting produces the nature."]];
+const exStage=document.getElementById("explorer"),exCap=document.getElementById("explorer-cap"),own=document.getElementById("own");
+function explore(text,reading){
+  try{render(exStage,text,{cap:exCap,fast:true});exCap.innerHTML="<span class='f'>"+esc(text)+"</span><br>"+(reading?esc(reading):"Point at an atom to see what it stands for.")}
+  catch(err){exStage.textContent="";exCap.innerHTML="<span class='err'>"+esc(err.message)+".</span> Atoms are capital letters such as S, A, N, E; bonds are - = # ~ : ^"}}
+const list=document.getElementById("presets");
+PRESETS.forEach(([name,f,r],k)=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=name;
+  b.setAttribute("aria-pressed",k===0);b.addEventListener("click",()=>{list.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));own.value=f;explore(f,r)});
+  li.append(b);list.append(li)});
+document.getElementById("draw").addEventListener("click",()=>{list.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",false));explore(own.value)});
+own.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("draw").click()});
+
+/* ------------------------------------------------------------------ scaffold */
+const SCAF=[
+ ["Stoic","S-A(=N(L))","Nature, understood as reason."],
+ ["Cynic","S-A(=N)(=L)(!=C)","Nature and reason together, and explicitly not convention."],
+ ["Confucian","S-A(=C)>>V","Convention itself, as ritual: acting by it produces the good."],
+ ["Daoist","S-!A(=[zh.N])(!=C)","The spontaneous course of things, and the acting is itself negated: non-action."],
+ ["Kantian","S-A(=Y(~L)(!~W))","A law that depends on reason and not on desire."]];
+const scStage=document.getElementById("scaffold-stage"),scCap=document.getElementById("scaffold-cap"),scList=document.getElementById("scaffold");
+SCAF.forEach(([name,f,r],k)=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("aria-pressed",k===0);
+  const go=()=>{scList.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    render(scStage,f,{fast:true,sub:n=>!(n.atom==="S"||n.atom==="A")});scCap.innerHTML="<span class='f'>"+esc(f)+"</span><br>"+esc(r)};
+  b.addEventListener("click",go);li.append(b);scList.append(li);if(!k)go()});
+
+/* --------------------------------------------------------------------- klein */
+const kS=document.getElementById("klein-stage"),nb=document.getElementById("negBond"),nt=document.getElementById("negTerm");
+function klein(){const b=nb.getAttribute("aria-pressed")==="true",t=nt.getAttribute("aria-pressed")==="true";
+  render(kS,"J"+(b?"!":"")+"-"+(t?"!":"")+"V",{fast:true});
+  document.querySelectorAll("#klein-grid div").forEach(d=>d.classList.toggle("on",d.dataset.k===(b?"1":"0")+(t?"1":"0")))}
+for(const btn of[nb,nt])btn.addEventListener("click",()=>{btn.setAttribute("aria-pressed",btn.getAttribute("aria-pressed")!=="true");klein()});
+
+/* ------------------------------------------------------------- static stages */
+render(document.getElementById("plato"),"X:I(!~X)",{animate:false});
+render(document.getElementById("aristotle"),"X-I(~X)",{animate:false});
+render(document.getElementById("need-stage"),"S-A(-Lx)(=Be)",{animate:false});
+const rS=document.getElementById("reaction-stage"),RX="S~E>[a child drinks from his hands]>S(!~E)";
+render(rS,RX,{animate:false});
+document.getElementById("react").addEventListener("click",()=>render(rS,RX,{}));
+klein();explore(PRESETS[0][1],PRESETS[0][2]);hero();
+</script>
+</body>
+</html>
