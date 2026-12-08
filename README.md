@@ -2,6 +2,8 @@
 
 **Simplified Philosophical Input Line Entry System** — a line notation that writes philosophical theses as typed graphs, so that they can be compared across traditions.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24978387.svg)](https://doi.org/10.5281/zenodo.24978387)
+
 **Illustrated introduction: <https://l0d0v1c.github.io/SPILES/>**
 
 > Status: research prototype. One annotator (a language model), no independent review yet. Every formula is a reading hypothesis, not a result.
@@ -154,7 +156,7 @@ Coverage: 92 of 105 sections have at least one passage; 342 of 828 Greek sentenc
 
 ## Citing
 
-Please cite the paper in this repository (`SPILES-article-en.md`), with the repository address <https://github.com/l0d0v1c/SPILES>, and, for the texts, the Perseus Digital Library edition above.
+Please cite the paper in this repository (`SPILES-article-en.md`), with its DOI, <https://doi.org/10.5281/zenodo.24978387>, and the repository address <https://github.com/l0d0v1c/SPILES>, and, for the texts, the Perseus Digital Library edition above.
 
 ## GitHub Pages
 

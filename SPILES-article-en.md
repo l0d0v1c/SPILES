@@ -2,6 +2,8 @@
 
 *Position paper, version 2 — December 2026. Revised after a full annotation of Diogenes Laertius, book VI.*
 
+DOI: [10.5281/zenodo.24978387](https://doi.org/10.5281/zenodo.24978387) · Repository: <https://github.com/l0d0v1c/SPILES>
+
 ---
 
 ## Abstract

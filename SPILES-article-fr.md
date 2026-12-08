@@ -2,6 +2,8 @@
 
 *Note de position, version 2 — décembre 2026. Révisée après annotation intégrale de Diogène Laërce, livre VI.*
 
+DOI : [10.5281/zenodo.24978387](https://doi.org/10.5281/zenodo.24978387) · Dépôt : <https://github.com/l0d0v1c/SPILES>
+
 ---
 
 ## Résumé
