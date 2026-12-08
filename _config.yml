@@ -1,0 +1,10 @@
+# Safety net for GitHub Pages, in case Jekyll runs (that is, if .nojekyll is missing).
+# SPILES formulas such as [Philia](~G) look like Markdown links to a home directory
+# and crash the jekyll-relative-links plugin ("user G doesn't exist").
+# The site is the static index.html; the Markdown files are read on GitHub itself.
+
+relative_links:
+  enabled: false
+
+exclude:
+  - "*.md"
