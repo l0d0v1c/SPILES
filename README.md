@@ -2,6 +2,8 @@
 
 **Simplified Philosophical Input Line Entry System** — a line notation that writes philosophical theses as typed graphs, so that they can be compared across traditions.
 
+**Illustrated introduction: <https://l0d0v1c.github.io/SPILES/>**
+
 > Status: research prototype. One annotator (a language model), no independent review yet. Every formula is a reading hypothesis, not a result.
 
 ## The idea
@@ -54,7 +56,7 @@ Once theses are strings, the cheminformatics toolbox applies: shared scaffolds, 
 |---|---|
 | `SPILES-article-en.md` | The paper, in English (version 2) |
 | `SPILES-article-fr.md` | The paper, in French (original) |
-| `index.html` | Illustrated, interactive introduction for GitHub Pages (self-contained, no build step) |
+| `index.html` | Illustrated, interactive introduction, served at <https://l0d0v1c.github.io/SPILES/> (self-contained, no build step) |
 | `spiles.py` | Parser, validator, similarity and motif search. Python 3, standard library only |
 | `dl6_full.jsonl` | Dataset: Diogenes Laertius, book VI, annotated in full (229 passages, 233 formulas) |
 | `dl6_table.md` | The same dataset as a readable table (glosses in French) |
@@ -71,6 +73,11 @@ Once theses are strings, the cheminformatics toolbox applies: shared scaffolds, 
 ## Quick start
 
 No installation and no dependencies.
+
+```bash
+git clone https://github.com/l0d0v1c/SPILES.git
+cd SPILES
+```
 
 ```bash
 # Parse a formula: canonical edge list and valence warnings
@@ -146,4 +153,8 @@ Coverage: 92 of 105 sections have at least one passage; 342 of 828 Greek sentenc
 
 ## Citing
 
-Please cite the paper in this repository (`SPILES-article-en.md`) and, for the texts, the Perseus Digital Library edition above.
+Please cite the paper in this repository (`SPILES-article-en.md`), with the repository address <https://github.com/l0d0v1c/SPILES>, and, for the texts, the Perseus Digital Library edition above.
+
+## GitHub Pages
+
+The site is the `index.html` at the root of the repository. To publish it: repository **Settings → Pages → Build and deployment → Deploy from a branch**, branch `main`, folder `/ (root)`. The links in the page point to the files on the `main` branch.

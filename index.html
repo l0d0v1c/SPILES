@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPILES — philosophical theses written as molecules</title>
+<link rel="canonical" href="https://l0d0v1c.github.io/SPILES/">
+<meta property="og:title" content="SPILES — philosophical theses written as molecules">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://l0d0v1c.github.io/SPILES/">
 <meta name="description" content="SPILES is a line notation that writes philosophical theses as typed graphs, the way chemists write molecules, so they can be compared across traditions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,7 +79,7 @@ section{padding:5.2rem 0 1rem}
 .sub circle,.sub rect{stroke-dasharray:5 4}
 
 /* controls */
-.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 0;padding:0;list-style:none}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.1rem;margin:1.1rem 0 0;padding:0;list-style:none}
 button{font:inherit;font-size:1rem;color:var(--chalk);background:transparent;border:1px solid rgba(236,238,228,.38);border-radius:999px;padding:.34rem .95rem;cursor:pointer}
 button:hover{border-color:var(--chalk)}
 button[aria-pressed="true"]{background:var(--chalk);color:var(--board-deep);border-color:var(--chalk)}
@@ -121,7 +125,7 @@ footer{color:var(--dust);font-size:1rem;padding:4rem 0 3rem}
     <div class="stage" id="hero-stage" role="img" aria-label="The formula S-A(=N)(!=C) drawn as a graph: the sage acts, the acting conforms to nature and does not conform to convention."></div>
     <p class="reading" id="hero-reading"></p>
   </div>
-  <div><button id="replay" type="button">Write it again</button></div>
+  <div class="chips"><button id="replay" type="button">Write it again</button> <a href="https://github.com/l0d0v1c/SPILES">Source on GitHub</a></div>
   </div>
 </header>
 
@@ -235,18 +239,19 @@ footer{color:var(--dust);font-size:1rem;padding:4rem 0 3rem}
 
 <section id="files">
   <h2>Read the paper, run the parser.</h2>
+  <p>Everything is in the repository <a href="https://github.com/l0d0v1c/SPILES">l0d0v1c/SPILES</a>.</p>
   <ul class="files">
-    <li><a href="SPILES-article-en.md">SPILES-article-en.md</a><br>The paper: notation, 51 theses from Greek, Indian, Chinese, Islamic and modern sources, results and limits.</li>
-    <li><a href="SPILES-article-fr.md">SPILES-article-fr.md</a><br>The same paper in French, the original.</li>
-    <li><a href="dl6_table.md">dl6_table.md</a><br>The 229 annotated passages of book VI as a readable table.</li>
-    <li><a href="dl6_full.jsonl">dl6_full.jsonl</a><br>The dataset: Greek, translation, speaker, formulas, confidence, gaps.</li>
-    <li><a href="spiles.py">spiles.py</a><br>Parser, validator, similarity and motif search. Python 3, no dependencies.</li>
-    <li><a href="README.md">README.md</a><br>How the repository is organised and how to rebuild everything.</li>
+    <li><a href="https://github.com/l0d0v1c/SPILES/blob/main/SPILES-article-en.md">SPILES-article-en.md</a><br>The paper: notation, 51 theses from Greek, Indian, Chinese, Islamic and modern sources, results and limits.</li>
+    <li><a href="https://github.com/l0d0v1c/SPILES/blob/main/SPILES-article-fr.md">SPILES-article-fr.md</a><br>The same paper in French, the original.</li>
+    <li><a href="https://github.com/l0d0v1c/SPILES/blob/main/dl6_table.md">dl6_table.md</a><br>The 229 annotated passages of book VI as a readable table.</li>
+    <li><a href="https://github.com/l0d0v1c/SPILES/blob/main/dl6_full.jsonl">dl6_full.jsonl</a><br>The dataset: Greek, translation, speaker, formulas, confidence, gaps.</li>
+    <li><a href="https://github.com/l0d0v1c/SPILES/blob/main/spiles.py">spiles.py</a><br>Parser, validator, similarity and motif search. Python 3, no dependencies.</li>
+    <li><a href="https://github.com/l0d0v1c/SPILES/blob/main/README.md">README.md</a><br>How the repository is organised and how to rebuild everything.</li>
   </ul>
 </section>
 
 <footer>
-  <p>SMILES is the chemists' line notation for molecules; SPILES borrows its syntax, not its subject. Greek text and R. D. Hicks's translation of Diogenes Laertius come from the Perseus Digital Library, CC BY-SA 4.0.</p>
+  <p>The code and the dataset are available at <a href="https://github.com/l0d0v1c/SPILES">github.com/l0d0v1c/SPILES</a>. SMILES is the chemists' line notation for molecules; SPILES borrows its syntax, not its subject. Greek text and R. D. Hicks's translation of Diogenes Laertius come from the Perseus Digital Library, CC BY-SA 4.0.</p>
 </footer>
 </main>
 
